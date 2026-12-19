@@ -4,12 +4,12 @@ A structure linter for the plain-markdown memory folder an LLM agent keeps about
 
 Agent memory is usually a pile of `.md` files that an agent writes and later reads back.
 Nobody lints that pile. This does: it checks **structure only**, never facts, and it ships
-with 104 test cases that build throwaway memory trees and assert what the linter reports.
+with 106 test cases that build throwaway memory trees and assert what the linter reports.
 
 ```
 python check_notes.py path/to/notes
 python check_notes.py path/to/notes --strict
-python test_check_notes.py            # 104 cases, exits 1 if the linter misbehaves
+python test_check_notes.py            # 106 cases, exits 1 if the linter misbehaves
 ```
 
 ## What it checks
@@ -78,6 +78,6 @@ broader rule set and a test suite, not a copy of its code.
 ## Files
 
 - `check_notes.py` — the linter, stdlib only, Python 3.9+.
-- `test_check_notes.py` — 104 cases on temporary trees; run it before editing the linter.
+- `test_check_notes.py` — 106 cases on temporary trees; run it before editing the linter.
 
 MIT — see `LICENSE`.
