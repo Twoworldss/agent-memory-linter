@@ -1,4 +1,4 @@
-# memory-linter
+# agent-memory-linter
 
 A structure linter for the plain-markdown memory folder an LLM agent keeps about you.
 
