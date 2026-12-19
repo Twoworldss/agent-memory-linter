@@ -75,12 +75,16 @@ def fence_count(text: str) -> int:
 
 def strip_fences_keep_lines(text: str) -> str:
     """Blank out fenced code blocks but keep one newline per removed line, so a caller that
-    reports line numbers still reports the real ones."""
-    blank = lambda match: "\n" * match.group(0).count("\n")
-    text = re.sub(r"```.*?```", blank, text, flags=re.S)
-    if fence_count(text) % 2:
-        text = re.sub(r"```.*\Z", blank, text, flags=re.S)
-    return text
+    reports line numbers still reports the real ones. Only a ``` at the start of a line opens
+    a fence: the same characters inside inline code are prose, not a fence."""
+    out, inside = [], False
+    for line in text.splitlines():
+        if line.lstrip().startswith("```"):
+            inside = not inside
+            out.append("")
+            continue
+        out.append("" if inside else line)
+    return "\n".join(out)
 
 
 def local_links(path: Path, text: str):

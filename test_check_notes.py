@@ -359,6 +359,11 @@ CASES = [
      ("bt_path_line_number_after_code_block",
       tree(**      {"overall.md": JOURNAL + "```\ncode\n```\nпроверка `tools\\nope-here.py`\n"}),
       ["overall.md:6: backticked path does not exist"], [], [0]),
+      ("bt_path_inline_triple_backticks_do_not_hide_later_lines",
+      tree(**{"overall.md": JOURNAL
+       + "было: `re.sub(r\"```.*?```\", \"\", ...)` не трогает остальной текст\n"
+       + "проверка `tools\\nope-there.py`\n"}),
+      ["overall.md:4: backticked path does not exist"], [], [0]),
 ]
 
 
