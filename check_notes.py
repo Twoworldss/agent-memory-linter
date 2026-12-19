@@ -73,6 +73,16 @@ def fence_count(text: str) -> int:
     return sum(1 for line in text.splitlines() if line.lstrip().startswith("```"))
 
 
+def strip_fences_keep_lines(text: str) -> str:
+    """Blank out fenced code blocks but keep one newline per removed line, so a caller that
+    reports line numbers still reports the real ones."""
+    blank = lambda match: "\n" * match.group(0).count("\n")
+    text = re.sub(r"```.*?```", blank, text, flags=re.S)
+    if fence_count(text) % 2:
+        text = re.sub(r"```.*\Z", blank, text, flags=re.S)
+    return text
+
+
 def local_links(path: Path, text: str):
     """Absolute targets of local markdown links; fenced code, inline code and HTML
     comments skipped, optional link title ("..." or <...>) dropped from the target."""
@@ -255,9 +265,7 @@ def check_backtick_paths(root: Path, files, warnings):
     for path in files:
         rel = path.relative_to(root)
         text = note_text(path)
-        text = re.sub(r"```.*?```", "", text, flags=re.S)  # examples inside code blocks are not claims
-        if fence_count(text) % 2:
-            text = re.sub(r"```.*\Z", "", text, flags=re.S)
+        text = strip_fences_keep_lines(text)  # examples inside code blocks are not claims
         for no, line in enumerate(text.splitlines(), 1):
             for token in CODE_SPAN.findall(line):
                 cands = path_candidates(token, root)

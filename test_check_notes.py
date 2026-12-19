@@ -355,6 +355,10 @@ CASES = [
        "lessons/one.md": card(_type="lesson", _topic="one"),
        "LOG.md": JOURNAL + "## 19.12.2026: заголовок не в ISO\n- ок\n"},
       ["entry heading"], [], [1]),
+     # номер строки должен оставаться настоящим, даже до пути был код-блок
+     ("bt_path_line_number_after_code_block",
+      tree(**      {"overall.md": JOURNAL + "```\ncode\n```\nпроверка `tools\\nope-here.py`\n"}),
+      ["overall.md:6: backticked path does not exist"], [], [0]),
 ]
 
 
