@@ -79,5 +79,7 @@ broader rule set and a test suite, not a copy of its code.
 
 - `check_notes.py` — the linter, stdlib only, Python 3.11+.
 - `test_check_notes.py` — 106 cases on temporary trees; run it before editing the linter.
+  Five of them assume a Windows filesystem (backslash as a separator, names that ignore
+  case, `C:\Windows\...` paths) and skip themselves on Linux and macOS, where 101 run.
 
 MIT — see `LICENSE`.
