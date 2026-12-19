@@ -10,6 +10,7 @@ Case = (name, files, must_contain, must_not_contain, allowed_exit_codes)
   WARNING: lines plus stderr; a case name containing "strict" runs the checker with --strict;
   a case name containing "layout" runs it with --start/--journal/--card-dir moved elsewhere.
 """
+import os
 import pathlib
 import re
 import shutil
@@ -54,6 +55,18 @@ def tree(**changes):
 
 
 LONG = "a-very-long-card-name-" * 6 + "end"
+
+# Кейсы, которые завязаны на файловую систему Windows: обратный слэш как разделитель,
+# регистронезависимые имена и абсолютные пути вида C:\Windows\... . На Linux они падают
+# не потому, что линтер ошибся: там обратный слэш - обычный символ имени файла, регистр
+# настоящий, а абсолютный путь не проходит проверку на «похоже на путь».
+WINDOWS_ONLY = {
+    "link_backslash_separator",
+    "link_case_insensitive",
+    "bt_path_absolute_exists",
+    "bt_path_absolute_missing",
+    "bt_path_absolute_strict_fails",
+}
 
 CASES = [
     # --- базовое состояние -------------------------------------------------
@@ -395,7 +408,10 @@ def main():
     if BASE.exists():
         shutil.rmtree(BASE)
     failures = []
+    skipped = [n for n, *_ in CASES if n in WINDOWS_ONLY and os.name != "nt"]
     for name, files, must, must_not, codes in CASES:
+        if name in WINDOWS_ONLY and os.name != "nt":
+            continue
         if name == "cli_missing_root":
             root, target = BASE / name / "нет-такой-папки", str(BASE / name / "нет-такой-папки")
             flags = ()
@@ -404,7 +420,7 @@ def main():
             target, flags = str(root), ()
         elif name == "cli_trailing_separator":
             root = build(name, OK)
-            target, flags = str(root) + "\\", ()
+            target, flags = str(root) + os.sep, ()
         else:
             root = build(name, files)
             target = str(root)
@@ -429,8 +445,9 @@ def main():
             if problems and (lines or stderr):
                 print("      got: " + " | ".join(lines or [stderr.strip()[:200]]))
     shutil.rmtree(BASE, ignore_errors=True)
-    total = len(CASES)
-    print(f"\n{total - len(failures)}/{total} cases pass; fixtures removed: {not BASE.exists()}")
+    total = len(CASES) - len(skipped)
+    note = f" ({len(skipped)} windows-only skipped on this OS)" if skipped else ""
+    print(f"\n{total - len(failures)}/{total} cases pass{note}; fixtures removed: {not BASE.exists()}")
     if failures:
         print("failed: " + ", ".join(failures))
     return 1 if failures else 0

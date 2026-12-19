@@ -77,7 +77,7 @@ broader rule set and a test suite, not a copy of its code.
 
 ## Files
 
-- `check_notes.py` — the linter, stdlib only, Python 3.9+.
+- `check_notes.py` — the linter, stdlib only, Python 3.11+.
 - `test_check_notes.py` — 106 cases on temporary trees; run it before editing the linter.
 
 MIT — see `LICENSE`.
