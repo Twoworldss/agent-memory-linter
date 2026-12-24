@@ -398,7 +398,8 @@ def build(name, files, *, as_file=False):
 
 def run_checker(root, *flags):
     proc = subprocess.run([sys.executable, str(CHECK), str(root), *flags],
-                          capture_output=True, text=True, encoding="utf-8", errors="replace")
+                          capture_output=True, text=True, encoding="utf-8", errors="replace",
+                          env={**os.environ, "PYTHONIOENCODING": "utf-8"})
     lines = [line for line in (proc.stdout or "").splitlines()
              if line.startswith(("ERROR:", "WARNING:"))]
     return proc.returncode, lines, proc.stderr or ""
